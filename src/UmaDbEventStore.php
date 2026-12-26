@@ -86,11 +86,22 @@ final readonly class UmaDbEventStore implements EventStore
         });
     }
 
-    public function append(Event|Events $events, ?AppendCondition $condition = null): void
+    public function head(): SequencePosition|null
+    {
+        try {
+            $head = $this->client->head();
+        } catch (\Throwable $e) {
+            throw new RuntimeException(sprintf('Failed to determine the head: %s', $e->getMessage()), 1798293601, $e);
+        }
+        return $head !== null ? SequencePosition::fromInteger($head) : null;
+    }
+
+    public function append(Event|Events $events, ?AppendCondition $condition = null): SequencePosition
     {
         if ($events instanceof Event) {
             $events = Events::fromArray([$events]);
         }
+        Assert::minCount($events, 1, 'At least one event is required to append');
         $convertedEvents = [];
         foreach ($events as $event) {
             $metadata = [];
@@ -115,14 +126,14 @@ final readonly class UmaDbEventStore implements EventStore
             );
         }
         try {
-            $this->client->append($convertedEvents, $convertedCondition);
-        } catch (UmaDBIntegrityException) {
-            if ($condition !== null) {
-                $condition->after !== null ? throw ConditionalAppendFailed::becauseMatchingEventsExistAfterSequencePosition($condition->after) : throw ConditionalAppendFailed::becauseMatchingEventsExist();
-            }
+            $position = $this->client->append($convertedEvents, $convertedCondition);
         } catch (\Throwable $e) {
+            if ($e instanceof UmaDBIntegrityException && $condition !== null) {
+                throw $condition->after !== null ? ConditionalAppendFailed::becauseMatchingEventsExistAfterSequencePosition($condition->after) : ConditionalAppendFailed::becauseMatchingEventsExist();
+            }
             throw new RuntimeException(sprintf('Exception while appending events: %s', $e->getMessage()), 1764013361, $e);
         }
+        return SequencePosition::fromInteger($position);
     }
 
     private function convertQuery(Query $query): UmaDBQuery

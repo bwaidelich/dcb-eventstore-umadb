@@ -5,6 +5,25 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `UmaDbEventStore::head()` returns the position of the last event, or `null` if the event store is empty.
+
+### Changed
+
+- `UmaDbEventStore::append()` returns the position of the last appended event.
+
+### BREAKING
+
+- Requires `wwwision/dcb-eventstore` **6.0** or newer.
+- Appending no events throws an `InvalidArgumentException`.
+
+### Fixed
+
+- An integrity error of UmaDB is no longer ignored if events are appended without a condition.
+
 ## [2.0.0] - 2026-07-21
 
 ### Changed
