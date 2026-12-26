@@ -19,11 +19,11 @@ namespace UmaDB {
         /**
          * Create a new UmaDB client and connect to the server
          *
-         * @param string $url Server URL (e.g., "http://localhost:50051")
+         * @param string $url Server URL (e.g., "http://localhost:50051" or "https://server:50051")
          * @param string|null $ca_path Optional path to CA certificate file for TLS
          * @param int|null $batch_size Optional batch size for reading events
-         * @param string|null $api_key Optional API key for authentication
-         * @throws \UmaDB\Exception\TransportException If connection fails
+         * @param string|null $api_key Optional API key for authentication (requires TLS)
+         * @throws \UmaDB\Exception\TransportException If connection fails or API key used without TLS
          */
         public function __construct(string $url, ?string $ca_path = null, ?int $batch_size = null, ?string $api_key = null) {}
 
@@ -31,7 +31,7 @@ namespace UmaDB {
          * Read events from the event store
          *
          * @param Query|null $query Optional query to filter events
-         * @param int|null $start Optional starting position
+         * @param int|null $start Optional starting position (inclusive in both directions)
          * @param bool|null $backwards Read backwards from start position
          * @param int|null $limit Optional maximum number of events to return
          * @return SequencedEvent[] Array of sequenced events
