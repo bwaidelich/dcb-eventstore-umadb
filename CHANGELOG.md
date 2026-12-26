@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [3.0.0] - 2026-12-26
 
 ### Added
 
@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `UmaDbEventStore::append()` returns the position of the last appended event.
+- Updated to UmaDB **v0.8.7**: the adapter is tested with a v0.8.7 server and the `ext-umadb`
+  extension 0.5.0. The storage format is unchanged, so existing event stores can still be used.
 
 ### BREAKING
 
